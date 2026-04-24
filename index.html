@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DucThinh Asean Food – Sokolov</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:    #D42B2B;
+  --red2:   #FF4444;
+  --orange: #FF7A1A;
+  --yellow: #FFD84D;
+  --dark:   #0A0A0A;
+  --dark2:  #111111;
+  --dark3:  #181818;
+  --light:  #F5F0E8;
+  --muted:  #888;
+  --border: rgba(255,255,255,.07);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--dark);
+  color: var(--light);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+#cur-dot, #cur-ring {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  pointer-events: none; border-radius: 50%;
+  transform: translate(-50%,-50%);
+}
+#cur-dot  { width:7px; height:7px; background:var(--orange); }
+#cur-ring {
+  width:38px; height:38px;
+  border: 1.5px solid rgba(255,122,26,.45);
+  transition: transform .13s, width .3s, height .3s, border-color .3s;
+}
+body:has(a:hover) #cur-ring,
+body:has(button:hover) #cur-ring { width:56px; height:56px; border-color:var(--orange); }
+
+/* ── PRELOADER ── */
+#pre {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--dark);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0;
+  overflow: hidden;
+}
+.pre-top {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.pre-kanji {
+  font-size: clamp(5rem,14vw,10rem);
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--red), var(--orange), var(--yellow));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  opacity: 0; animation: fadeIn .9s .3s forwards;
+  line-height: 1;
+}
+.pre-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: var(--light);
+  opacity: 0; animation: fadeIn .7s .9s forwards;
+}
+.pre-bar-wrap {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: rgba(255,255,255,.07);
+}
+.pre-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--orange), var(--yellow));
+  width: 0; animation: barFill 2.3s ease forwards;
+}
+.pre-steam {
+  font-size: 3rem; opacity: 0;
+  animation: fadeIn .6s 1.4s forwards, steamAnim 1.5s 1.4s ease-in-out infinite;
+}
+@keyframes barFill { to { width: 100%; } }
+@keyframes fadeIn  { to { opacity: 1; } }
+@keyframes steamAnim {
+  0%,100% { transform: translateY(0) rotate(-5deg); }
+  50%      { transform: translateY(-10px) rotate(5deg); }
+}
+#pre.out { animation: preSlideUp .7s 2.6s cubic-bezier(.77,0,.18,1) forwards; }
+@keyframes preSlideUp {
+  to { transform: translateY(-100%); }
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px clamp(16px,5vw,72px);
+  transition: all .4s;
+}
+nav.scrolled {
+  background: rgba(10,10,10,.93);
+  backdrop-filter: blur(20px);
+  padding-top: 12px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  text-decoration: none; color: var(--light);
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo span.fire { font-size: 1.4em; }
+.nav-logo span.name { background: linear-gradient(90deg, var(--orange), var(--yellow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.nav-links { display: flex; gap: clamp(14px,3vw,36px); list-style: none; }
+.nav-links a {
+  text-decoration: none; color: rgba(245,240,232,.6);
+  font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+  transition: color .3s; position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -3px; left: 0;
+  height: 1px; width: 0;
+  background: linear-gradient(90deg, var(--red), var(--orange));
+  transition: width .3s;
+}
+.nav-links a:hover { color: var(--light); }
+.nav-links a:hover::after { width: 100%; }
+
+.lang-row { display: flex; gap: 4px; }
+.lang-btn {
+  background: none; border: 1px solid transparent;
+  color: var(--muted); font-family: 'Inter', sans-serif;
+  font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+  padding: 4px 9px; cursor: none; border-radius: 3px;
+  transition: all .3s;
+}
+.lang-btn.active, .lang-btn:hover { color: var(--orange); border-color: rgba(255,122,26,.4); }
+.nav-right { display: flex; gap: 14px; align-items: center; }
+
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: none; padding: 4px;
+}
+.hamburger span { display: block; width: 24px; height: 1.5px; background: var(--light); transition: all .3s; }
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4.7px,4.7px); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4.7px,-4.7px); }
+
+.mob-menu {
+  display: none; position: fixed; inset: 0; z-index: 900;
+  background: var(--dark); flex-direction: column;
+  align-items: center; justify-content: center; gap: 28px;
+}
+.mob-menu.open { display: flex; }
+.mob-menu a {
+  text-decoration: none; color: var(--light);
+  font-family: 'Syne', sans-serif; font-size: clamp(1.8rem,5vw,3rem);
+  font-weight: 700; transition: color .3s;
+}
+.mob-menu a:hover { color: var(--orange); }
+
+/* ── HERO ── */
+#hero {
+  position: relative; min-height: 100svh;
+  display: flex; align-items: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 70% at 80% 50%, rgba(212,43,43,.18) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 20% 80%, rgba(255,122,26,.08) 0%, transparent 60%),
+    var(--dark);
+}
+/* animated noise */
+.hero-noise {
+  position: absolute; inset: 0; opacity: .025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+/* big decorative circles */
+.hero-orb {
+  position: absolute; border-radius: 50%;
+  pointer-events: none; filter: blur(80px);
+}
+.hero-orb.o1 { width: 600px; height: 600px; right: -100px; top: -100px; background: rgba(212,43,43,.15); animation: orbFloat 8s ease-in-out infinite; }
+.hero-orb.o2 { width: 400px; height: 400px; right: 200px; bottom: -100px; background: rgba(255,122,26,.1); animation: orbFloat 10s 2s ease-in-out infinite reverse; }
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0); }
+  50% { transform: translate(-30px, 30px); }
+}
+
+.hero-inner {
+  position: relative; z-index: 2;
+  padding: 120px clamp(16px,5vw,80px) 80px;
+  max-width: 1300px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 40px; align-items: center;
+}
+.hero-text { display: flex; flex-direction: column; gap: 24px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(255,122,26,.12); border: 1px solid rgba(255,122,26,.25);
+  border-radius: 100px; padding: 6px 16px;
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--orange);
+  width: fit-content;
+  opacity: 0; animation: slideUp .7s 2.8s forwards;
+}
+.hero-badge::before { content: '●'; font-size: .5rem; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
+
+.hero-h1 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(3rem, 9vw, 8rem);
+  line-height: .92; color: var(--light);
+  opacity: 0; animation: slideUp .8s 3s forwards;
+}
+.hero-h1 .grad {
+  background: linear-gradient(135deg, var(--red) 0%, var(--orange) 50%, var(--yellow) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  display: block;
+}
+.hero-h1 .outline {
+  -webkit-text-stroke: 1px rgba(245,240,232,.3);
+  -webkit-text-fill-color: transparent;
+  display: block;
+}
+.hero-desc {
+  font-size: clamp(.88rem,1.8vw,1.05rem); color: rgba(245,240,232,.55);
+  line-height: 1.75; max-width: 480px;
+  opacity: 0; animation: slideUp .8s 3.2s forwards;
+}
+.hero-btns {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  opacity: 0; animation: slideUp .8s 3.4s forwards;
+}
+.btn-fire {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--red), var(--orange));
+  color: #fff; border: none; padding: 14px 32px;
+  font-family: 'Syne', sans-serif; font-size: .82rem;
+  font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  text-decoration: none; border-radius: 6px; cursor: none;
+  transition: transform .2s, box-shadow .3s;
+  box-shadow: 0 8px 32px rgba(212,43,43,.3);
+}
+.btn-fire:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(212,43,43,.45); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: none; border: 1px solid rgba(245,240,232,.2);
+  color: var(--light); padding: 14px 32px;
+  font-family: 'Syne', sans-serif; font-size: .82rem;
+  font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  text-decoration: none; border-radius: 6px; cursor: none;
+  transition: all .3s;
+}
+.btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+.hero-stats {
+  display: grid; grid-template-rows: repeat(3, 1fr); gap: 16px;
+  opacity: 0; animation: slideUp .8s 3.5s forwards;
+}
+.stat-card {
+  background: rgba(255,255,255,.04); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 20px; text-align: center;
+  min-width: 120px; transition: background .3s;
+}
+.stat-card:hover { background: rgba(255,122,26,.07); }
+.stat-num {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 1.8rem; line-height: 1;
+  background: linear-gradient(135deg, var(--orange), var(--yellow));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-lbl { font-size: .68rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; }
+
+.hero-scroll {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  opacity: 0; animation: fadeIn .8s 3.8s forwards;
+}
+.hero-scroll span { font-size: .62rem; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; }
+.scroll-mouse {
+  width: 22px; height: 34px; border: 1.5px solid rgba(255,255,255,.2); border-radius: 11px;
+  display: flex; justify-content: center; padding-top: 6px;
+}
+.scroll-dot {
+  width: 3px; height: 7px; background: var(--orange); border-radius: 3px;
+  animation: scrollDot 1.6s ease-in-out infinite;
+}
+@keyframes scrollDot {
+  0%,100% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(10px); opacity: 0; }
+}
+
+/* ── TICKER ── */
+.ticker-wrap {
+  background: linear-gradient(90deg, var(--red), var(--orange));
+  padding: 14px 0; overflow: hidden; white-space: nowrap;
+}
+.ticker-inner {
+  display: inline-flex; gap: 60px;
+  animation: tick 22s linear infinite;
+}
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: clamp(.82rem, 1.8vw, 1rem);
+  text-transform: uppercase; letter-spacing: .1em; color: #fff;
+}
+.ticker-item::before { content: '✦'; font-size: .6rem; opacity: .7; }
+@keyframes tick { 0%{ transform: translateX(0); } 100%{ transform: translateX(-50%); } }
+
+/* ── SECTION ── */
+section { position: relative; overflow: hidden; }
+.section-inner { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px,5vw,80px); }
+.sec-label {
+  font-size: .65rem; letter-spacing: .45em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 10px; display: block;
+}
+.sec-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; color: var(--light);
+}
+.sec-title .g {
+  background: linear-gradient(90deg, var(--red), var(--orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* ── ABOUT ── */
+#about { padding: clamp(80px,12vw,140px) 0; background: var(--dark2); }
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1.1fr;
+  gap: clamp(40px,8vw,100px); align-items: center;
+}
+.about-img-wrap { position: relative; }
+.about-img-box {
+  aspect-ratio: 4/5;
+  background: linear-gradient(135deg, #1a0a0a, #200e00);
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(255,122,26,.15);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px;
+}
+.about-img-box .big-emoji { font-size: clamp(4rem,12vw,8rem); opacity: .5; }
+.about-img-box span { font-size: .7rem; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; }
+.about-badge {
+  position: absolute; bottom: -16px; right: -16px;
+  background: linear-gradient(135deg, var(--red), var(--orange));
+  border-radius: 12px; padding: 16px 20px; text-align: center;
+  box-shadow: 0 12px 40px rgba(212,43,43,.35);
+}
+.about-badge .big { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2.2rem; color: #fff; line-height: 1; }
+.about-badge .sm  { font-size: .65rem; letter-spacing: .15em; color: rgba(255,255,255,.7); text-transform: uppercase; }
+.about-body-text { display: flex; flex-direction: column; gap: 20px; }
+.about-p { font-size: clamp(.88rem,1.7vw,1rem); line-height: 1.8; color: rgba(245,240,232,.6); }
+.about-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag {
+  background: rgba(255,255,255,.05); border: 1px solid var(--border);
+  border-radius: 100px; padding: 6px 16px;
+  font-size: .72rem; letter-spacing: .1em; color: var(--muted);
+  transition: all .3s;
+}
+.tag:hover { background: rgba(255,122,26,.1); border-color: rgba(255,122,26,.3); color: var(--orange); }
+
+/* ── ADVANTAGES ── */
+#advantages { padding: clamp(80px,12vw,140px) 0; background: var(--dark); }
+.adv-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 56px; gap: 24px; flex-wrap: wrap; }
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px,100%), 1fr));
+  gap: 16px;
+}
+.adv-card {
+  background: var(--dark3); border: 1px solid var(--border);
+  border-radius: 16px; padding: clamp(24px,4vw,36px);
+  position: relative; overflow: hidden;
+  transition: transform .3s, border-color .3s, box-shadow .3s;
+}
+.adv-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(212,43,43,.05), rgba(255,122,26,.05));
+  opacity: 0; transition: opacity .3s;
+}
+.adv-card:hover { transform: translateY(-6px); border-color: rgba(255,122,26,.3); box-shadow: 0 16px 48px rgba(0,0,0,.4); }
+.adv-card:hover::before { opacity: 1; }
+.adv-icon { font-size: 2.2rem; margin-bottom: 16px; display: block; }
+.adv-num {
+  position: absolute; top: 20px; right: 20px;
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 3rem; color: rgba(255,255,255,.04); line-height: 1;
+}
+.adv-t { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--light); margin-bottom: 10px; }
+.adv-d { font-size: .85rem; line-height: 1.65; color: var(--muted); }
+
+/* ── SERVICES ── */
+#services { padding: clamp(80px,12vw,140px) 0; background: var(--dark2); }
+.svc-rows { display: flex; flex-direction: column; gap: 2px; margin-top: 52px; }
+.svc-row {
+  display: flex; align-items: center; gap: clamp(16px,4vw,48px);
+  padding: clamp(20px,3vw,30px) clamp(16px,4vw,40px);
+  background: var(--dark3); border: 1px solid var(--border);
+  border-radius: 10px; position: relative; overflow: hidden;
+  cursor: none; transition: background .3s, border-color .3s, transform .3s;
+}
+.svc-row::after {
+  content: ''; position: absolute; left: 0; top: 0;
+  width: 0; height: 100%;
+  background: linear-gradient(90deg, rgba(212,43,43,.12), transparent);
+  transition: width .4s;
+}
+.svc-row:hover { background: rgba(255,122,26,.04); border-color: rgba(255,122,26,.2); transform: translateX(6px); }
+.svc-row:hover::after { width: 100%; }
+.svc-icon { font-size: 1.8rem; flex-shrink: 0; position: relative; z-index: 1; }
+.svc-info { flex: 1; position: relative; z-index: 1; }
+.svc-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(.95rem,2vw,1.25rem); color: var(--light); }
+.svc-sub  { font-size: .8rem; color: var(--muted); margin-top: 3px; }
+.svc-pill {
+  background: rgba(255,122,26,.1); border: 1px solid rgba(255,122,26,.2);
+  color: var(--orange); border-radius: 100px;
+  font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+  padding: 5px 14px; white-space: nowrap; position: relative; z-index: 1;
+  display: none;
+}
+@media (min-width: 600px) { .svc-pill { display: inline; } }
+.svc-arrow { color: var(--muted); font-size: 1.1rem; position: relative; z-index: 1; transition: color .3s, transform .3s; }
+.svc-row:hover .svc-arrow { color: var(--orange); transform: translateX(4px); }
+
+/* ── MENU ── */
+#menu { padding: clamp(80px,12vw,140px) 0; background: var(--dark); }
+.menu-head { text-align: center; margin-bottom: 48px; }
+.menu-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px;
+  position: sticky; top: 0; z-index: 10; background: var(--dark);
+  padding: 12px 0;
+}
+.tab {
+  background: rgba(255,255,255,.05); border: 1px solid var(--border);
+  border-radius: 100px; padding: 8px 20px;
+  font-family: 'Syne', sans-serif; font-size: .75rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  cursor: none; transition: all .3s;
+}
+.tab:hover, .tab.active {
+  background: linear-gradient(135deg, var(--red), var(--orange));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 4px 20px rgba(212,43,43,.3);
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px,100%), 1fr));
+  gap: 14px;
+}
+.m-card {
+  background: var(--dark3); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; display: flex; flex-direction: column; gap: 10px;
+  transition: all .3s;
+}
+.m-card.hidden { display: none; }
+.m-card:hover { border-color: rgba(255,122,26,.3); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+.m-badge {
+  font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 100px; width: fit-content;
+  font-weight: 600;
+}
+.m-badge.cat-soup    { background: rgba(100,180,255,.1); color: #64B4FF; }
+.m-badge.cat-salat   { background: rgba(100,220,100,.1); color: #64DC64; }
+.m-badge.cat-nudle   { background: rgba(255,200,60,.1);  color: #FFC83C; }
+.m-badge.cat-ryze    { background: rgba(255,150,50,.1);  color: #FF9632; }
+.m-badge.cat-kure    { background: rgba(255,80,80,.1);   color: #FF5050; }
+.m-badge.cat-veprov  { background: rgba(220,100,80,.1);  color: #DC6450; }
+.m-badge.cat-hovezi  { background: rgba(180,80,40,.1);   color: #B45028; }
+.m-badge.cat-viet    { background: rgba(220,60,60,.1);   color: #DC3C3C; }
+.m-badge.cat-sushi   { background: rgba(160,80,255,.1);  color: #A050FF; }
+.m-badge.cat-poke    { background: rgba(60,200,200,.1);  color: #3CC8C8; }
+.m-badge.cat-tofu    { background: rgba(160,220,80,.1);  color: #A0DC50; }
+.m-badge.cat-spec    { background: rgba(255,122,26,.1);  color: var(--orange); }
+.m-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--light); }
+.m-desc { font-size: .8rem; color: var(--muted); line-height: 1.55; flex: 1; }
+.m-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.m-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--orange); }
+.m-hot { font-size: .9rem; }
+
+/* ── CONTACT ── */
+#contact { padding: clamp(80px,12vw,140px) 0; background: var(--dark2); }
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: clamp(40px,8vw,100px); align-items: start;
+}
+.contact-left { display: flex; flex-direction: column; gap: 32px; }
+.info-block { display: flex; flex-direction: column; gap: 6px; }
+.info-lbl { font-size: .63rem; letter-spacing: .35em; text-transform: uppercase; color: var(--orange); }
+.info-val { font-size: clamp(.88rem,1.6vw,1.05rem); color: var(--light); line-height: 1.5; }
+.map-wrap {
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border); aspect-ratio: 4/3;
+}
+.map-wrap iframe {
+  width: 100%; height: 100%; border: none;
+  filter: grayscale(85%) brightness(.75) contrast(1.1);
+  transition: filter .4s;
+}
+.map-wrap:hover iframe { filter: grayscale(30%) brightness(.95); }
+.hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+.hour-row { display: flex; justify-content: space-between; font-size: .85rem; }
+.hour-day { color: var(--muted); }
+.hour-time { color: var(--light); font-weight: 500; }
+
+/* ── FOOTER ── */
+footer {
+  background: #050505; border-top: 1px solid var(--border);
+  padding: 28px clamp(16px,5vw,80px);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--orange); }
+.footer-copy { font-size: .73rem; color: var(--muted); }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s, transform .8s; }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ── UTIL ── */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .about-grid  { grid-template-columns: 1fr; }
+  .about-img-wrap { max-height: 280px; }
+  .about-img-box { aspect-ratio: 16/7; }
+  .about-badge { bottom: -12px; right: -8px; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-stats { grid-template-rows: unset; grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 680px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  body { cursor: auto; }
+  #cur-dot, #cur-ring { display: none; }
+  .hero-stats { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cur-ring"></div>
+<div id="cur-dot"></div>
+
+<!-- Preloader -->
+<div id="pre">
+  <div class="pre-top">
+    <div class="pre-kanji">亞洲</div>
+    <div class="pre-steam">🍜</div>
+    <div class="pre-title">DucThinh Asean Food · Sokolov</div>
+  </div>
+  <div class="pre-bar-wrap"><div class="pre-bar"></div></div>
+</div>
+
+<!-- Mobile menu -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#about" onclick="closeMob()" data-i18n="nav_about">O nás</a>
+  <a href="#advantages" onclick="closeMob()" data-i18n="nav_adv">Výhody</a>
+  <a href="#services" onclick="closeMob()" data-i18n="nav_svc">Služby</a>
+  <a href="#menu" onclick="closeMob()" data-i18n="nav_menu">Menu</a>
+  <a href="#contact" onclick="closeMob()" data-i18n="nav_contact">Kontakt</a>
+</div>
+
+<!-- Nav -->
+<nav id="nav">
+  <a class="nav-logo" href="#hero">
+    <span class="fire">🌶️</span>
+    <span class="name">DucThinh</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about"      data-i18n="nav_about">O nás</a></li>
+    <li><a href="#advantages" data-i18n="nav_adv">Výhody</a></li>
+    <li><a href="#services"   data-i18n="nav_svc">Služby</a></li>
+    <li><a href="#menu"       data-i18n="nav_menu">Menu</a></li>
+    <li><a href="#contact"    data-i18n="nav_contact">Kontakt</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-row">
+      <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMob()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-orb o1"></div>
+  <div class="hero-orb o2"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge" data-i18n="hero_badge">● Otevřeno · Sokolov · +420 776 525 999</div>
+      <h1 class="hero-h1">
+        <span class="grad" data-i18n="hero_h1a">Asijská</span>
+        <span data-i18n="hero_h1b">kuchyně</span>
+        <span class="outline" data-i18n="hero_h1c">& Sushi</span>
+      </h1>
+      <p class="hero-desc" data-i18n="hero_desc">Vietnamské speciality, thajská kari, čerstvé sushi a poke bowls. Autentické chutě jihovýchodní Asie přímo v Sokolově — jídlo s duší, připravené s láskou.</p>
+      <div class="hero-btns">
+        <a href="#menu" class="btn-fire" data-i18n="hero_btn1">🍱 Prohlédnout menu</a>
+        <a href="#contact" class="btn-ghost" data-i18n="hero_btn2">📍 Najít nás</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-num">4.6</div>
+        <div class="stat-lbl" data-i18n="stat1">Hodnocení</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">100+</div>
+        <div class="stat-lbl" data-i18n="stat2">Jídel v menu</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">10:00</div>
+        <div class="stat-lbl" data-i18n="stat3">Otevíráme</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span data-i18n="scroll_lbl">Scroll</span>
+    <div class="scroll-mouse"><div class="scroll-dot"></div></div>
+  </div>
+</section>
+
+<!-- Ticker -->
+<div class="ticker-wrap">
+  <div class="ticker-inner" id="ticker">
+    <span class="ticker-item" data-i18n="t1">Vietnamská kuchyně</span>
+    <span class="ticker-item" data-i18n="t2">Sushi & Sashimi</span>
+    <span class="ticker-item" data-i18n="t3">Poke Bowl</span>
+    <span class="ticker-item" data-i18n="t4">Thajská kari</span>
+    <span class="ticker-item" data-i18n="t5">Rozvoz jídla</span>
+    <span class="ticker-item" data-i18n="t6">M.Majerova 2088 · Sokolov</span>
+    <span class="ticker-item" data-i18n="t1">Vietnamská kuchyně</span>
+    <span class="ticker-item" data-i18n="t2">Sushi & Sashimi</span>
+    <span class="ticker-item" data-i18n="t3">Poke Bowl</span>
+    <span class="ticker-item" data-i18n="t4">Thajská kari</span>
+    <span class="ticker-item" data-i18n="t5">Rozvoz jídla</span>
+    <span class="ticker-item" data-i18n="t6">M.Majerova 2088 · Sokolov</span>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal">
+        <div class="about-img-box">
+          <span class="big-emoji">🍜</span>
+          <span data-i18n="photo_ph">Foto restaurace</span>
+        </div>
+        <div class="about-badge">
+          <div class="big">4.6</div>
+          <div class="sm" data-i18n="ab_rating">Google rating</div>
+        </div>
+      </div>
+      <div class="about-body-text reveal">
+        <span class="sec-label" data-i18n="about_lbl">Náš příběh</span>
+        <h2 class="sec-title" data-i18n="about_title">Chutě <span class="g">jihovýchodní</span><br>Asie v Sokolově</h2>
+        <p class="about-p" data-i18n="about_p1">DucThinh Asean Food je jednou z nejoblíbenějších asijských restaurací v Sokolově. Nabízíme autentické vietnamské speciality, thajská jídla, čerstvé sushi a moderní poke bowls — vše připravené z čerstvých surovin.</p>
+        <p class="about-p" data-i18n="about_p2">Naše rodinná restaurace spojuje tradiční recepty z jihovýchodní Asie s moderním přístupem ke gastronomii. Každé jídlo je výsledkem vášně a úcty k autentickým chutím.</p>
+        <div class="about-tags">
+          <span class="tag">🇻🇳 Vietnamská kuchyně</span>
+          <span class="tag">🍣 Sushi</span>
+          <span class="tag">🌶️ Thajská kari</span>
+          <span class="tag">🥗 Poke Bowl</span>
+          <span class="tag">🛵 Rozvoz</span>
+        </div>
+        <a href="#menu" class="btn-fire" data-i18n="about_cta">Zobrazit menu →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Advantages -->
+<section id="advantages">
+  <div class="section-inner">
+    <div class="adv-top reveal">
+      <div>
+        <span class="sec-label" data-i18n="adv_lbl">Proč my</span>
+        <h2 class="sec-title" data-i18n="adv_title">Naše <span class="g">výhody</span></h2>
+      </div>
+    </div>
+    <div class="adv-grid">
+      <div class="adv-card reveal">
+        <span class="adv-icon">🌿</span>
+        <div class="adv-num">01</div>
+        <div class="adv-t" data-i18n="a1t">Čerstvé suroviny</div>
+        <div class="adv-d" data-i18n="a1d">Každý den připravujeme jídla z čerstvých, kvalitních surovin. Bez kompromisů, bez polotovarů.</div>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-icon">🍣</span>
+        <div class="adv-num">02</div>
+        <div class="adv-t" data-i18n="a2t">Obrovský výběr sushi</div>
+        <div class="adv-d" data-i18n="a2d">Přes 60 druhů sushi setů — od klasických Maki po velké sety pro celou rodinu. Nigiri, Sashimi, California rolly.</div>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-icon">🛵</span>
+        <div class="adv-num">03</div>
+        <div class="adv-t" data-i18n="a3t">Rychlý rozvoz</div>
+        <div class="adv-d" data-i18n="a3d">Doručení do 30–50 minut po celém Sokolově. Online objednávka přes Jídlo pod nos nebo telefonicky.</div>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-icon">💰</span>
+        <div class="adv-num">04</div>
+        <div class="adv-t" data-i18n="a4t">Skvělá cena</div>
+        <div class="adv-d" data-i18n="a4d">Jídla od 60 Kč. Sushi sety ve výhodných cenách. Minimální objednávka pro rozvoz jen 99 Kč.</div>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-icon">🌶️</span>
+        <div class="adv-num">05</div>
+        <div class="adv-t" data-i18n="a5t">Autentické recepty</div>
+        <div class="adv-d" data-i18n="a5d">Pho Bo, Bun-Cha, Tom Yam, vietnamské závitky — tradiční jídla připravená přesně tak, jak mají být.</div>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-icon">⭐</span>
+        <div class="adv-num">06</div>
+        <div class="adv-t" data-i18n="a6t">Hodnocení 4.6/5</div>
+        <div class="adv-d" data-i18n="a6d">Stovky spokojených zákazníků. Jedna z nejlépe hodnocených restaurací v Sokolově na Google Maps.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="sec-label" data-i18n="svc_lbl">Co nabízíme</span>
+      <h2 class="sec-title" data-i18n="svc_title">Naše <span class="g">služby</span></h2>
+    </div>
+    <div class="svc-rows reveal">
+      <div class="svc-row">
+        <span class="svc-icon">🍽️</span>
+        <div class="svc-info">
+          <div class="svc-name" data-i18n="s1n">Stravování na místě</div>
+          <div class="svc-sub" data-i18n="s1s">Příjemné prostředí, rychlá obsluha, klimatizace</div>
+        </div>
+        <span class="svc-pill" data-i18n="s1p">Po–Ne</span>
+        <span class="svc-arrow">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-icon">🛵</span>
+        <div class="svc-info">
+          <div class="svc-name" data-i18n="s2n">Rozvoz jídla</div>
+          <div class="svc-sub" data-i18n="s2s">30–50 min, min. objednávka 99 Kč, rozvoz od 49 Kč</div>
+        </div>
+        <span class="svc-pill" data-i18n="s2p">Online</span>
+        <span class="svc-arrow">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-icon">🥡</span>
+        <div class="svc-info">
+          <div class="svc-name" data-i18n="s3n">Výdej s sebou</div>
+          <div class="svc-sub" data-i18n="s3s">Vyzvednutí objednávky přímo v restauraci</div>
+        </div>
+        <span class="svc-pill" data-i18n="s3p">Take Away</span>
+        <span class="svc-arrow">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-icon">🎉</span>
+        <div class="svc-info">
+          <div class="svc-name" data-i18n="s4n">Firemní obedy & akce</div>
+          <div class="svc-sub" data-i18n="s4s">Skupinové rezervace, catering, narozeninové oslavy</div>
+        </div>
+        <span class="svc-pill" data-i18n="s4p">Rezervace</span>
+        <span class="svc-arrow">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-icon">🍱</span>
+        <div class="svc-info">
+          <div class="svc-name" data-i18n="s5n">Sushi sety a akce</div>
+          <div class="svc-sub" data-i18n="s5s">Velké sushi sety 24–100 ks pro skupiny za výhodné ceny</div>
+        </div>
+        <span class="svc-pill" data-i18n="s5p">Oblíbené</span>
+        <span class="svc-arrow">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Menu -->
+<section id="menu">
+  <div class="section-inner">
+    <div class="menu-head reveal">
+      <span class="sec-label" data-i18n="menu_lbl">Sortiment</span>
+      <h2 class="sec-title" data-i18n="menu_title">Naše <span class="g">menu</span></h2>
+    </div>
+    <div class="menu-tabs">
+      <button class="tab active" onclick="filterM('all')"   data-i18n="c_all">Vše</button>
+      <button class="tab" onclick="filterM('soup')"  data-i18n="c_soup">Polévky</button>
+      <button class="tab" onclick="filterM('salat')" data-i18n="c_salat">Saláty</button>
+      <button class="tab" onclick="filterM('nudle')" data-i18n="c_nudle">Nudle</button>
+      <button class="tab" onclick="filterM('ryze')"  data-i18n="c_ryze">Rýže</button>
+      <button class="tab" onclick="filterM('kure')"  data-i18n="c_kure">Kuřecí</button>
+      <button class="tab" onclick="filterM('viet')"  data-i18n="c_viet">Vietnamské</button>
+      <button class="tab" onclick="filterM('sushi')" data-i18n="c_sushi">Sushi</button>
+      <button class="tab" onclick="filterM('poke')"  data-i18n="c_poke">Poke & Ramen</button>
+    </div>
+    <div class="menu-grid" id="mg">
+      <!-- SOUPS -->
+      <div class="m-card" data-c="soup"><span class="m-badge cat-soup" data-i18n="c_soup">Polévky</span><div class="m-name">Pekingská polévka</div><div class="m-desc" data-i18n="d_pek">Klasická ostrá polévka</div><div class="m-footer"><span class="m-price">60 Kč</span><span class="m-hot">🌶️</span></div></div>
+      <div class="m-card" data-c="soup"><span class="m-badge cat-soup" data-i18n="c_soup">Polévky</span><div class="m-name">Zeleninová polévka</div><div class="m-desc" data-i18n="d_zel">Lehká zeleninová polévka</div><div class="m-footer"><span class="m-price">60 Kč</span></div></div>
+      <div class="m-card" data-c="soup"><span class="m-badge cat-soup" data-i18n="c_soup">Polévky</span><div class="m-name">Tom Yam Gai</div><div class="m-desc" data-i18n="d_tyg">Thajská polévka s kokosovým mlékem a kuřecím masem</div><div class="m-footer"><span class="m-price">80 Kč</span><span class="m-hot">🌶️</span></div></div>
+      <div class="m-card" data-c="soup"><span class="m-badge cat-soup" data-i18n="c_soup">Polévky</span><div class="m-name">Tom Yam Kung</div><div class="m-desc" data-i18n="d_tyk">Thajská polévka s kokosovým mlékem a krevetami</div><div class="m-footer"><span class="m-price">80 Kč</span><span class="m-hot">🌶️</span></div></div>
+      <div class="m-card" data-c="soup"><span class="m-badge cat-soup" data-i18n="c_soup">Polévky</span><div class="m-name">Pho Bo</div><div class="m-desc" data-i18n="d_phobo">Vietnamská hovězí nudlová polévka</div><div class="m-footer"><span class="m-price">180 Kč</span></div></div>
+      <div class="m-card" data-c="soup"><span class="m-badge cat-soup" data-i18n="c_soup">Polévky</span><div class="m-name">Pho Ga</div><div class="m-desc" data-i18n="d_phoga">Vietnamská kuřecí nudlová polévka</div><div class="m-footer"><span class="m-price">180 Kč</span></div></div>
+      <!-- SALATY -->
+      <div class="m-card" data-c="salat"><span class="m-badge cat-salat" data-i18n="c_salat">Saláty</span><div class="m-name">Kuřecí salát</div><div class="m-desc" data-i18n="d_ksal">Čerstvý salát s kuřecím masem</div><div class="m-footer"><span class="m-price">120 Kč</span></div></div>
+      <div class="m-card" data-c="salat"><span class="m-badge cat-salat" data-i18n="c_salat">Saláty</span><div class="m-name">Salát s hovězím a cibulkou</div><div class="m-desc" data-i18n="d_hsal">Asijský salát s hovězím masem</div><div class="m-footer"><span class="m-price">130 Kč</span></div></div>
+      <div class="m-card" data-c="salat"><span class="m-badge cat-salat" data-i18n="c_salat">Saláty</span><div class="m-name">Mangový salát s krevetami</div><div class="m-desc" data-i18n="d_msal">Tropický salát s čerstvým mangem</div><div class="m-footer"><span class="m-price">150 Kč</span></div></div>
+      <div class="m-card" data-c="salat"><span class="m-badge cat-salat" data-i18n="c_salat">Saláty</span><div class="m-name">Wakame salát</div><div class="m-desc" data-i18n="d_wak">Salát z mořských řas</div><div class="m-footer"><span class="m-price">150 Kč</span></div></div>
+      <!-- NUDLE -->
+      <div class="m-card" data-c="nudle"><span class="m-badge cat-nudle" data-i18n="c_nudle">Nudle</span><div class="m-name">Sm. vaječné nudle se zeleninou</div><div class="m-desc" data-i18n="d_nzel">Smažené vaječné nudle, čerstvá zelenina</div><div class="m-footer"><span class="m-price">140 Kč</span></div></div>
+      <div class="m-card" data-c="nudle"><span class="m-badge cat-nudle" data-i18n="c_nudle">Nudle</span><div class="m-name">Sm. vaječné nudle s kuřecím</div><div class="m-desc">Smažené vaječné nudle, kuřecí maso</div><div class="m-footer"><span class="m-price">170 Kč</span></div></div>
+      <div class="m-card" data-c="nudle"><span class="m-badge cat-nudle" data-i18n="c_nudle">Nudle</span><div class="m-name">Sm. vaječné nudle s hovězím</div><div class="m-desc">Smažené vaječné nudle, hovězí maso</div><div class="m-footer"><span class="m-price">190 Kč</span></div></div>
+      <div class="m-card" data-c="nudle"><span class="m-badge cat-nudle" data-i18n="c_nudle">Nudle</span><div class="m-name">Sm. vaječné nudle s krevetami</div><div class="m-desc">Smažené vaječné nudle, krevety</div><div class="m-footer"><span class="m-price">210 Kč</span></div></div>
+      <div class="m-card" data-c="nudle"><span class="m-badge cat-nudle" data-i18n="c_nudle">Nudle</span><div class="m-name">Sm. rýžové nudle s kuřecím</div><div class="m-desc">Smažené rýžové nudle, kuřecí maso</div><div class="m-footer"><span class="m-price">170 Kč</span></div></div>
+      <div class="m-card" data-c="nudle"><span class="m-badge cat-nudle" data-i18n="c_nudle">Nudle</span><div class="m-name">Sm. rýžové nudle s krevetami</div><div class="m-desc">Smažené rýžové nudle, krevety</div><div class="m-footer"><span class="m-price">210 Kč</span></div></div>
+      <!-- RYZE -->
+      <div class="m-card" data-c="ryze"><span class="m-badge cat-ryze" data-i18n="c_ryze">Smažená rýže</span><div class="m-name">Sm. rýže se zeleninou</div><div class="m-desc">Smažená rýže s čerstvou zeleninou</div><div class="m-footer"><span class="m-price">140 Kč</span></div></div>
+      <div class="m-card" data-c="ryze"><span class="m-badge cat-ryze" data-i18n="c_ryze">Smažená rýže</span><div class="m-name">Sm. rýže s kuřecím masem</div><div class="m-desc">Smažená rýže, kuřecí maso</div><div class="m-footer"><span class="m-price">170 Kč</span></div></div>
+      <div class="m-card" data-c="ryze"><span class="m-badge cat-ryze" data-i18n="c_ryze">Smažená rýže</span><div class="m-name">Sm. rýže s křupavou kachnou</div><div class="m-desc">Smažená rýže, křupavá kachna</div><div class="m-footer"><span class="m-price">210 Kč</span></div></div>
+      <div class="m-card" data-c="ryze"><span class="m-badge cat-ryze" data-i18n="c_ryze">Smažená rýže</span><div class="m-name">Sm. rýže s krevetami</div><div class="m-desc">Smažená rýže, krevety</div><div class="m-footer"><span class="m-price">210 Kč</span></div></div>
+      <!-- KURE -->
+      <div class="m-card" data-c="kure"><span class="m-badge cat-kure" data-i18n="c_kure">Kuřecí</span><div class="m-name">Kuřecí Kung-Pao</div><div class="m-desc">S rýží, ostré</div><div class="m-footer"><span class="m-price">200 Kč</span><span class="m-hot">🌶️</span></div></div>
+      <div class="m-card" data-c="kure"><span class="m-badge cat-kure" data-i18n="c_kure">Kuřecí</span><div class="m-name">Kuřecí na červeném kari</div><div class="m-desc">S rýží, červené kari</div><div class="m-footer"><span class="m-price">200 Kč</span></div></div>
+      <div class="m-card" data-c="kure"><span class="m-badge cat-kure" data-i18n="c_kure">Kuřecí</span><div class="m-name">Kuřecí se sladkokyselou omáčkou</div><div class="m-desc">S rýží, asijská klasika</div><div class="m-footer"><span class="m-price">210 Kč</span></div></div>
+      <div class="m-card" data-c="kure"><span class="m-badge cat-kure" data-i18n="c_kure">Kuřecí</span><div class="m-name">Křupavá kuřecí stehna na kari</div><div class="m-desc">Křupavá stehna, červené / žluté / zelené kari</div><div class="m-footer"><span class="m-price">210 Kč</span></div></div>
+      <!-- VIET -->
+      <div class="m-card" data-c="viet"><span class="m-badge cat-viet" data-i18n="c_viet">Vietnamské spec.</span><div class="m-name">Bun-Cha</div><div class="m-desc" data-i18n="d_bnc">Grilované vepřové, rýžové nudle, salát, omáčka</div><div class="m-footer"><span class="m-price">220 Kč</span></div></div>
+      <div class="m-card" data-c="viet"><span class="m-badge cat-viet" data-i18n="c_viet">Vietnamské spec.</span><div class="m-name">Nem Cuon</div><div class="m-desc" data-i18n="d_nem">Čerstvé závitky 3 ks</div><div class="m-footer"><span class="m-price">130 Kč</span></div></div>
+      <div class="m-card" data-c="viet"><span class="m-badge cat-viet" data-i18n="c_viet">Vietnamské spec.</span><div class="m-name">Smažené vietnamské závitky</div><div class="m-desc" data-i18n="d_svz">3 kusy, křupavé</div><div class="m-footer"><span class="m-price">110 Kč</span></div></div>
+      <div class="m-card" data-c="viet"><span class="m-badge cat-viet" data-i18n="c_viet">Vietnamské spec.</span><div class="m-name">Bun Bo Nam Bo</div><div class="m-desc" data-i18n="d_bbnb">Smažené hovězí, rýžové nudle, salát, omáčka</div><div class="m-footer"><span class="m-price">200 Kč</span></div></div>
+      <div class="m-card" data-c="viet"><span class="m-badge cat-viet" data-i18n="c_viet">Vietnamské spec.</span><div class="m-name">Nasi Goreng</div><div class="m-desc" data-i18n="d_ng">Smažená rýže, kuřecí maso, indické koření</div><div class="m-footer"><span class="m-price">170 Kč</span></div></div>
+      <div class="m-card" data-c="viet"><span class="m-badge cat-viet" data-i18n="c_viet">Vietnamské spec.</span><div class="m-name">Masaman</div><div class="m-desc" data-i18n="d_mas">Indické kari, brambory, arašídy</div><div class="m-footer"><span class="m-price">190 Kč</span></div></div>
+      <!-- SUSHI -->
+      <div class="m-card" data-c="sushi"><span class="m-badge cat-sushi" data-i18n="c_sushi">Sushi</span><div class="m-name">MAKI California sezam</div><div class="m-desc">8 ks</div><div class="m-footer"><span class="m-price">180 Kč</span></div></div>
+      <div class="m-card" data-c="sushi"><span class="m-badge cat-sushi" data-i18n="c_sushi">Sushi</span><div class="m-name">SASHIMI losos</div><div class="m-desc">6 ks, čerstvý losos</div><div class="m-footer"><span class="m-price">320 Kč</span></div></div>
+      <div class="m-card" data-c="sushi"><span class="m-badge cat-sushi" data-i18n="c_sushi">Sushi</span><div class="m-name">Sushi set 24 ks (ryby)</div><div class="m-desc">8x MAKI losos, 8x tuňák, 8x krabi</div><div class="m-footer"><span class="m-price">280 Kč</span></div></div>
+      <div class="m-card" data-c="sushi"><span class="m-badge cat-sushi" data-i18n="c_sushi">Sushi</span><div class="m-name">Sushi set 32 ks</div><div class="m-desc">MAKI, California, NIGIRI mix</div><div class="m-footer"><span class="m-price">640 Kč</span></div></div>
+      <div class="m-card" data-c="sushi"><span class="m-badge cat-sushi" data-i18n="c_sushi">Sushi</span><div class="m-name">Sushi set 52 ks</div><div class="m-desc">NIGIRI, California, MAKI velký set</div><div class="m-footer"><span class="m-price">1 340 Kč</span></div></div>
+      <div class="m-card" data-c="sushi"><span class="m-badge cat-sushi" data-i18n="c_sushi">Sushi</span><div class="m-name">Sushi set 100 ks</div><div class="m-desc">Mega set pro velkou skupinu</div><div class="m-footer"><span class="m-price">3 340 Kč</span></div></div>
+      <!-- POKE -->
+      <div class="m-card" data-c="poke"><span class="m-badge cat-poke" data-i18n="c_poke">Poke Bowl</span><div class="m-name">Poke Bowl Losos</div><div class="m-desc">Čerstvý losos, rýže, zelenina, omáčka</div><div class="m-footer"><span class="m-price">220 Kč</span></div></div>
+      <div class="m-card" data-c="poke"><span class="m-badge cat-poke" data-i18n="c_poke">Poke Bowl</span><div class="m-name">Poke Bowl Kachna</div><div class="m-desc">Křupavá kachna, rýže, exotická zelenina</div><div class="m-footer"><span class="m-price">260 Kč</span></div></div>
+      <div class="m-card" data-c="poke"><span class="m-badge cat-poke" data-i18n="c_poke">Poke Bowl</span><div class="m-name">Poke Bowl Vegan</div><div class="m-desc">Zelenina, tofu, rýže, omáčka</div><div class="m-footer"><span class="m-price">220 Kč</span></div></div>
+      <div class="m-card" data-c="poke"><span class="m-badge cat-poke" data-i18n="c_poke">Ramen</span><div class="m-name">Ramen Shoyu</div><div class="m-desc">Japonský ramen, kuřecí vývar, sójová omáčka</div><div class="m-footer"><span class="m-price">220 Kč</span></div></div>
+      <div class="m-card" data-c="poke"><span class="m-badge cat-poke" data-i18n="c_poke">Ramen</span><div class="m-name">Bulgogi</div><div class="m-desc">Korejské marinované hovězí maso</div><div class="m-footer"><span class="m-price">220 Kč</span></div></div>
+      <div class="m-card" data-c="poke"><span class="m-badge cat-poke" data-i18n="c_poke">Ramen</span><div class="m-name">Bibimbap</div><div class="m-desc">Korejská mísa s rýží, zeleninou, vejcem</div><div class="m-footer"><span class="m-price">220 Kč</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-left reveal">
+        <span class="sec-label" data-i18n="ct_lbl">Kde nás najdete</span>
+        <h2 class="sec-title" data-i18n="ct_title">Přijďte <span class="g">ochutnat</span></h2>
+        <div class="info-block">
+          <span class="info-lbl" data-i18n="ct_addr_l">Adresa</span>
+          <span class="info-val">M. Majerová 2088, 356 01 Sokolov</span>
+        </div>
+        <div class="info-block">
+          <span class="info-lbl" data-i18n="ct_phone_l">Telefon</span>
+          <span class="info-val">+420 776 525 999</span>
+        </div>
+        <div class="info-block">
+          <span class="info-lbl">E-mail</span>
+          <span class="info-val">phuckhangn88@gmail.com</span>
+        </div>
+        <div class="info-block">
+          <span class="info-lbl" data-i18n="ct_hours_l">Otevírací doba</span>
+          <div class="hours-grid">
+            <div class="hour-row"><span class="hour-day" data-i18n="d_mon">Pondělí–Pátek</span><span class="hour-time">10:00–20:30</span></div>
+            <div class="hour-row"><span class="hour-day" data-i18n="d_sat">Sobota</span><span class="hour-time">11:00–20:30</span></div>
+            <div class="hour-row"><span class="hour-day" data-i18n="d_sun">Neděle</span><span class="hour-time">11:00–19:30</span></div>
+          </div>
+        </div>
+        <a href="tel:+420776525999" class="btn-fire" data-i18n="ct_cta">📞 Zavolat a objednat</a>
+      </div>
+      <div class="map-wrap reveal">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2574!2d12.641!3d50.182!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47a09100641e0081%3A0x680edcc822b83a9f!2sDucThinh%20Asean%20Food!5e0!3m2!1scs!2scz!4v1"
+          allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">🌶️ DucThinh</div>
+  <div class="footer-copy" data-i18n="ft_copy">© 2024 DucThinh Asean Food, Sokolov. Všechna práva vyhrazena.</div>
+</footer>
+
+<script>
+/* CURSOR */
+const dot = document.getElementById('cur-dot'), ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){dot.style.left=mx+'px';dot.style.top=my+'px';rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+/* PRELOADER */
+setTimeout(()=>{
+  const p=document.getElementById('pre');
+  p.classList.add('out');
+  setTimeout(()=>p.style.display='none',800);
+},2700);
+
+/* NAV */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50);
+});
+
+/* MOBILE */
+function toggleMob(){const m=document.getElementById('mobMenu'),h=document.getElementById('hamburger');m.classList.toggle('open');h.classList.toggle('open');}
+function closeMob(){document.getElementById('mobMenu').classList.remove('open');document.getElementById('hamburger').classList.remove('open');}
+
+/* REVEAL */
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);}}),{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.reveal').forEach(r=>ro.observe(r));
+
+/* MENU FILTER */
+function filterM(cat){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.m-card').forEach(c=>c.classList.toggle('hidden',cat!=='all'&&c.dataset.c!==cat));
+}
+
+/* I18N */
+const T={
+cs:{
+  nav_about:'O nás',nav_adv:'Výhody',nav_svc:'Služby',nav_menu:'Menu',nav_contact:'Kontakt',
+  hero_badge:'● Otevřeno · Sokolov · +420 776 525 999',
+  hero_h1a:'Asijská',hero_h1b:'kuchyně',hero_h1c:'& Sushi',
+  hero_desc:'Vietnamské speciality, thajská kari, čerstvé sushi a poke bowls. Autentické chutě jihovýchodní Asie přímo v Sokolově.',
+  hero_btn1:'🍱 Prohlédnout menu',hero_btn2:'📍 Najít nás',
+  stat1:'Hodnocení',stat2:'Jídel v menu',stat3:'Otevíráme',scroll_lbl:'Scroll',
+  t1:'Vietnamská kuchyně',t2:'Sushi & Sashimi',t3:'Poke Bowl',t4:'Thajská kari',t5:'Rozvoz jídla',t6:'M.Majerova 2088 · Sokolov',
+  about_lbl:'Náš příběh',about_title:'Chutě jihovýchodní Asie v Sokolově',photo_ph:'Foto restaurace',ab_rating:'Google rating',
+  about_p1:'DucThinh Asean Food je jednou z nejoblíbenějších asijských restaurací v Sokolově. Nabízíme autentické vietnamské speciality, thajská jídla, čerstvé sushi a moderní poke bowls.',
+  about_p2:'Naše rodinná restaurace spojuje tradiční recepty z jihovýchodní Asie s moderním přístupem ke gastronomii. Každé jídlo je výsledkem vášně a úcty k autentickým chutím.',
+  about_cta:'Zobrazit menu →',
+  adv_lbl:'Proč my',adv_title:'Naše výhody',
+  a1t:'Čerstvé suroviny',a1d:'Každý den připravujeme jídla z čerstvých, kvalitních surovin. Bez kompromisů, bez polotovarů.',
+  a2t:'Obrovský výběr sushi',a2d:'Přes 60 druhů sushi setů — od klasických Maki po velké sety pro celou rodinu.',
+  a3t:'Rychlý rozvoz',a3d:'Doručení do 30–50 minut po celém Sokolově. Minimální objednávka jen 99 Kč.',
+  a4t:'Skvělá cena',a4d:'Jídla od 60 Kč. Sushi sety ve výhodných cenách. Minimální objednávka jen 99 Kč.',
+  a5t:'Autentické recepty',a5d:'Pho Bo, Bun-Cha, Tom Yam — tradiční jídla připravená přesně tak, jak mají být.',
+  a6t:'Hodnocení 4.6/5',a6d:'Stovky spokojených zákazníků. Jedna z nejlépe hodnocených restaurací v Sokolově.',
+  svc_lbl:'Co nabízíme',svc_title:'Naše služby',
+  s1n:'Stravování na místě',s1s:'Příjemné prostředí, rychlá obsluha',s1p:'Po–Ne',
+  s2n:'Rozvoz jídla',s2s:'30–50 min, min. objednávka 99 Kč, rozvoz od 49 Kč',s2p:'Online',
+  s3n:'Výdej s sebou',s3s:'Vyzvednutí objednávky přímo v restauraci',s3p:'Take Away',
+  s4n:'Firemní obedy & akce',s4s:'Skupinové rezervace, catering, oslavy',s4p:'Rezervace',
+  s5n:'Sushi sety a akce',s5s:'Velké sushi sety 24–100 ks pro skupiny',s5p:'Oblíbené',
+  menu_lbl:'Sortiment',menu_title:'Naše menu',
+  c_all:'Vše',c_soup:'Polévky',c_salat:'Saláty',c_nudle:'Nudle',c_ryze:'Rýže',c_kure:'Kuřecí',c_viet:'Vietnamské',c_sushi:'Sushi',c_poke:'Poke & Ramen',
+  d_pek:'Klasická ostrá polévka',d_zel:'Lehká zeleninová polévka',d_tyg:'Thajská polévka s kokosovým mlékem a kuřecím masem',d_tyk:'Thajská polévka s krevetami',d_phobo:'Vietnamská hovězí nudlová polévka',d_phoga:'Vietnamská kuřecí nudlová polévka',
+  d_ksal:'Čerstvý salát s kuřecím masem',d_hsal:'Asijský salát s hovězím masem',d_msal:'Tropický salát s čerstvým mangem',d_wak:'Salát z mořských řas',
+  d_nzel:'Smažené vaječné nudle, čerstvá zelenina',
+  d_bnc:'Grilované vepřové, rýžové nudle, salát',d_nem:'Čerstvé závitky 3 ks',d_svz:'3 kusy, křupavé',d_bbnb:'Smažené hovězí, rýžové nudle, salát',d_ng:'Smažená rýže, kuřecí, indické koření',d_mas:'Indické kari, brambory, arašídy',
+  ct_lbl:'Kde nás najdete',ct_title:'Přijďte ochutnat',ct_addr_l:'Adresa',ct_phone_l:'Telefon',ct_hours_l:'Otevírací doba',d_mon:'Pondělí–Pátek',d_sat:'Sobota',d_sun:'Neděle',ct_cta:'📞 Zavolat a objednat',
+  ft_copy:'© 2024 DucThinh Asean Food, Sokolov. Všechna práva vyhrazena.'
+},
+en:{
+  nav_about:'About',nav_adv:'Advantages',nav_svc:'Services',nav_menu:'Menu',nav_contact:'Contact',
+  hero_badge:'● Open · Sokolov · +420 776 525 999',
+  hero_h1a:'Asian',hero_h1b:'Cuisine',hero_h1c:'& Sushi',
+  hero_desc:'Vietnamese specialties, Thai curries, fresh sushi and poke bowls. Authentic Southeast Asian flavors right in Sokolov.',
+  hero_btn1:'🍱 View Menu',hero_btn2:'📍 Find Us',
+  stat1:'Rating',stat2:'Dishes',stat3:'Opens at',scroll_lbl:'Scroll',
+  t1:'Vietnamese Cuisine',t2:'Sushi & Sashimi',t3:'Poke Bowl',t4:'Thai Curry',t5:'Food Delivery',t6:'M.Majerova 2088 · Sokolov',
+  about_lbl:'Our Story',about_title:'Southeast Asian Flavors in Sokolov',photo_ph:'Restaurant photo',ab_rating:'Google rating',
+  about_p1:'DucThinh Asean Food is one of the most popular Asian restaurants in Sokolov. We offer authentic Vietnamese specialties, Thai dishes, fresh sushi and modern poke bowls.',
+  about_p2:'Our family restaurant combines traditional Southeast Asian recipes with a modern approach to gastronomy. Every dish is the result of passion and respect for authentic flavors.',
+  about_cta:'View Menu →',
+  adv_lbl:'Why Us',adv_title:'Our Advantages',
+  a1t:'Fresh Ingredients',a1d:'Every day we prepare meals from fresh, quality ingredients. No compromises, no semi-finished products.',
+  a2t:'Huge Sushi Selection',a2d:'Over 60 types of sushi sets — from classic Maki to large family sets. Nigiri, Sashimi, California rolls.',
+  a3t:'Fast Delivery',a3d:'Delivery within 30–50 minutes across Sokolov. Minimum order just 99 CZK.',
+  a4t:'Great Prices',a4d:'Meals from 60 CZK. Sushi sets at bargain prices. Minimum delivery order just 99 CZK.',
+  a5t:'Authentic Recipes',a5d:'Pho Bo, Bun-Cha, Tom Yam — traditional dishes prepared exactly as they should be.',
+  a6t:'4.6/5 Rating',a6d:'Hundreds of satisfied customers. One of the best rated restaurants in Sokolov on Google Maps.',
+  svc_lbl:'What We Offer',svc_title:'Our Services',
+  s1n:'Dine In',s1s:'Pleasant atmosphere, fast service',s1p:'Mon–Sun',
+  s2n:'Food Delivery',s2s:'30–50 min, min. order 99 CZK, delivery from 49 CZK',s2p:'Online',
+  s3n:'Takeaway',s3s:'Pick up your order directly at the restaurant',s3p:'Take Away',
+  s4n:'Corporate Events',s4s:'Group reservations, catering, celebrations',s4p:'Book',
+  s5n:'Sushi Sets',s5s:'Large sushi sets 24–100 pcs for groups',s5p:'Popular',
+  menu_lbl:'Selection',menu_title:'Our Menu',
+  c_all:'All',c_soup:'Soups',c_salat:'Salads',c_nudle:'Noodles',c_ryze:'Fried Rice',c_kure:'Chicken',c_viet:'Vietnamese',c_sushi:'Sushi',c_poke:'Poke & Ramen',
+  d_pek:'Classic spicy soup',d_zel:'Light vegetable soup',d_tyg:'Thai coconut soup with chicken',d_tyk:'Thai coconut soup with shrimp',d_phobo:'Vietnamese beef noodle soup',d_phoga:'Vietnamese chicken noodle soup',
+  d_ksal:'Fresh salad with chicken',d_hsal:'Asian salad with beef',d_msal:'Tropical salad with fresh mango',d_wak:'Seaweed salad',
+  d_nzel:'Fried egg noodles, fresh vegetables',
+  d_bnc:'Grilled pork, rice noodles, salad',d_nem:'Fresh spring rolls 3 pcs',d_svz:'3 pieces, crispy',d_bbnb:'Fried beef, rice noodles, salad',d_ng:'Fried rice, chicken, Indian spices',d_mas:'Indian curry, potatoes, peanuts',
+  ct_lbl:'Find Us',ct_title:'Come & Taste',ct_addr_l:'Address',ct_phone_l:'Phone',ct_hours_l:'Opening Hours',d_mon:'Monday–Friday',d_sat:'Saturday',d_sun:'Sunday',ct_cta:'📞 Call & Order',
+  ft_copy:'© 2024 DucThinh Asean Food, Sokolov. All rights reserved.'
+},
+de:{
+  nav_about:'Über uns',nav_adv:'Vorteile',nav_svc:'Leistungen',nav_menu:'Speisekarte',nav_contact:'Kontakt',
+  hero_badge:'● Geöffnet · Sokolov · +420 776 525 999',
+  hero_h1a:'Asiatische',hero_h1b:'Küche',hero_h1c:'& Sushi',
+  hero_desc:'Vietnamesische Spezialitäten, Thai-Currys, frisches Sushi und Poke Bowls. Authentische südostasiatische Aromen in Sokolov.',
+  hero_btn1:'🍱 Speisekarte',hero_btn2:'📍 Uns finden',
+  stat1:'Bewertung',stat2:'Gerichte',stat3:'Öffnet um',scroll_lbl:'Scrollen',
+  t1:'Vietnamesische Küche',t2:'Sushi & Sashimi',t3:'Poke Bowl',t4:'Thai-Curry',t5:'Lieferservice',t6:'M.Majerova 2088 · Sokolov',
+  about_lbl:'Unsere Geschichte',about_title:'Südostasiatische Aromen in Sokolov',photo_ph:'Restaurant Foto',ab_rating:'Google Bewertung',
+  about_p1:'DucThinh Asean Food ist eines der beliebtesten asiatischen Restaurants in Sokolov. Wir bieten authentische vietnamesische Spezialitäten, Thai-Gerichte, frisches Sushi und moderne Poke Bowls.',
+  about_p2:'Unser Familienrestaurant verbindet traditionelle südostasiatische Rezepte mit einem modernen Ansatz zur Gastronomie.',
+  about_cta:'Speisekarte anzeigen →',
+  adv_lbl:'Warum wir',adv_title:'Unsere Vorteile',
+  a1t:'Frische Zutaten',a1d:'Täglich frische, hochwertige Zutaten. Keine Kompromisse, keine Halbfertigprodukte.',
+  a2t:'Riesige Sushi-Auswahl',a2d:'Über 60 Sushi-Sets — von klassischen Maki bis zu großen Familien-Sets.',
+  a3t:'Schnelle Lieferung',a3d:'Lieferung in 30–50 Minuten. Mindestbestellung nur 99 CZK.',
+  a4t:'Tolle Preise',a4d:'Gerichte ab 60 CZK. Sushi-Sets zu Sonderpreisen.',
+  a5t:'Authentische Rezepte',a5d:'Pho Bo, Bun-Cha, Tom Yam — traditionelle Gerichte so zubereitet, wie sie sein sollen.',
+  a6t:'Bewertung 4,6/5',a6d:'Hunderte zufriedene Kunden. Eines der bestbewerteten Restaurants in Sokolov.',
+  svc_lbl:'Was wir bieten',svc_title:'Unsere Leistungen',
+  s1n:'Restaurant',s1s:'Angenehme Atmosphäre, schneller Service',s1p:'Mo–So',
+  s2n:'Lieferservice',s2s:'30–50 Min, Mindestbestellung 99 CZK, Lieferung ab 49 CZK',s2p:'Online',
+  s3n:'Zum Mitnehmen',s3s:'Abholung direkt im Restaurant',s3p:'Take Away',
+  s4n:'Firmenveranstaltungen',s4s:'Gruppenreservierungen, Catering, Feiern',s4p:'Reservierung',
+  s5n:'Sushi-Sets',s5s:'Große Sushi-Sets 24–100 Stk für Gruppen',s5p:'Beliebt',
+  menu_lbl:'Sortiment',menu_title:'Unsere Speisekarte',
+  c_all:'Alle',c_soup:'Suppen',c_salat:'Salate',c_nudle:'Nudeln',c_ryze:'Gebr. Reis',c_kure:'Hühnchen',c_viet:'Vietnamesisch',c_sushi:'Sushi',c_poke:'Poke & Ramen',
+  d_pek:'Klassische scharfe Suppe',d_zel:'Leichte Gemüsesuppe',d_tyg:'Thaisuppe mit Kokosmilch und Hühnchen',d_tyk:'Thaisuppe mit Kokosmilch und Garnelen',d_phobo:'Vietnamesische Rindfleisch-Nudelsuppe',d_phoga:'Vietnamesische Hühner-Nudelsuppe',
+  d_ksal:'Frischer Salat mit Hühnchen',d_hsal:'Asiatischer Salat mit Rindfleisch',d_msal:'Tropischer Salat mit frischer Mango',d_wak:'Meeresalgensalat',
+  d_nzel:'Gebratene Eiernudeln, frisches Gemüse',
+  d_bnc:'Gegrilltes Schweinefleisch, Reisnudeln, Salat',d_nem:'Frische Frühlingsrollen 3 Stk',d_svz:'3 Stück, knusprig',d_bbnb:'Gebratenes Rindfleisch, Reisnudeln, Salat',d_ng:'Gebratener Reis, Hühnchen, indische Gewürze',d_mas:'Indisches Curry, Kartoffeln, Erdnüsse',
+  ct_lbl:'Finden Sie uns',ct_title:'Kommen & Schmecken',ct_addr_l:'Adresse',ct_phone_l:'Telefon',ct_hours_l:'Öffnungszeiten',d_mon:'Montag–Freitag',d_sat:'Samstag',d_sun:'Sonntag',ct_cta:'📞 Anrufen & Bestellen',
+  ft_copy:'© 2024 DucThinh Asean Food, Sokolov. Alle Rechte vorbehalten.'
+},
+ru:{
+  nav_about:'О нас',nav_adv:'Преимущества',nav_svc:'Услуги',nav_menu:'Меню',nav_contact:'Контакты',
+  hero_badge:'● Открыто · Соколов · +420 776 525 999',
+  hero_h1a:'Азиатская',hero_h1b:'кухня',hero_h1c:'& Суши',
+  hero_desc:'Вьетнамские специалитеты, тайские карри, свежие суши и poke bowls. Аутентичные вкусы Юго-Восточной Азии прямо в Соколове.',
+  hero_btn1:'🍱 Смотреть меню',hero_btn2:'📍 Найти нас',
+  stat1:'Рейтинг',stat2:'Блюд в меню',stat3:'Открываем',scroll_lbl:'Листать',
+  t1:'Вьетнамская кухня',t2:'Суши & Сашими',t3:'Poke Bowl',t4:'Тайское карри',t5:'Доставка еды',t6:'M.Majerova 2088 · Соколов',
+  about_lbl:'Наша история',about_title:'Вкусы Юго-Восточной Азии в Соколове',photo_ph:'Фото ресторана',ab_rating:'Рейтинг Google',
+  about_p1:'DucThinh Asean Food — один из самых популярных азиатских ресторанов в Соколове. Мы предлагаем аутентичные вьетнамские специалитеты, тайские блюда, свежие суши и poke bowls.',
+  about_p2:'Наш семейный ресторан сочетает традиционные рецепты Юго-Восточной Азии с современным подходом к гастрономии. Каждое блюдо — результат страсти и уважения к аутентичным вкусам.',
+  about_cta:'Открыть меню →',
+  adv_lbl:'Почему мы',adv_title:'Наши преимущества',
+  a1t:'Свежие ингредиенты',a1d:'Каждый день готовим из свежих, качественных продуктов. Без компромиссов, без полуфабрикатов.',
+  a2t:'Огромный выбор суши',a2d:'Более 60 видов суши-сетов — от классических Маки до больших сетов для всей семьи.',
+  a3t:'Быстрая доставка',a3d:'Доставка за 30–50 минут по всему Соколову. Минимальный заказ всего 99 крон.',
+  a4t:'Отличные цены',a4d:'Блюда от 60 крон. Суши-сеты по выгодным ценам. Минимальный заказ 99 крон.',
+  a5t:'Аутентичные рецепты',a5d:'Фо Бо, Бун-Ча, Том Ям — традиционные блюда, приготовленные именно так, как надо.',
+  a6t:'Рейтинг 4.6/5',a6d:'Сотни довольных клиентов. Один из лучших ресторанов Соколова на Google Maps.',
+  svc_lbl:'Что мы предлагаем',svc_title:'Наши услуги',
+  s1n:'Обед/ужин в ресторане',s1s:'Приятная атмосфера, быстрое обслуживание',s1p:'Пн–Вс',
+  s2n:'Доставка еды',s2s:'30–50 мин, мин. заказ 99 крон, доставка от 49 крон',s2p:'Онлайн',
+  s3n:'Еда с собой',s3s:'Самовывоз прямо из ресторана',s3p:'Take Away',
+  s4n:'Корпоративные мероприятия',s4s:'Групповые бронирования, кейтеринг, праздники',s4p:'Бронь',
+  s5n:'Суши-сеты',s5s:'Большие суши-сеты 24–100 шт для групп',s5p:'Популярно',
+  menu_lbl:'Ассортимент',menu_title:'Наше меню',
+  c_all:'Всё',c_soup:'Супы',c_salat:'Салаты',c_nudle:'Лапша',c_ryze:'Жареный рис',c_kure:'Курица',c_viet:'Вьетнамское',c_sushi:'Суши',c_poke:'Poke & Рамен',
+  d_pek:'Классический острый суп',d_zel:'Лёгкий овощной суп',d_tyg:'Тайский суп с кокосовым молоком и курицей',d_tyk:'Тайский суп с кокосовым молоком и креветками',d_phobo:'Вьетнамский говяжий суп с лапшой',d_phoga:'Вьетнамский куриный суп с лапшой',
+  d_ksal:'Свежий салат с курицей',d_hsal:'Азиатский салат с говядиной',d_msal:'Тропический салат со свежим манго',d_wak:'Салат из морских водорослей',
+  d_nzel:'Жареная яичная лапша, свежие овощи',
+  d_bnc:'Жареная свинина, рисовая лапша, салат',d_nem:'Свежие роллы 3 шт',d_svz:'3 штуки, хрустящие',d_bbnb:'Жареная говядина, рисовая лапша, салат',d_ng:'Жареный рис, курица, индийские специи',d_mas:'Индийское карри, картофель, арахис',
+  ct_lbl:'Как нас найти',ct_title:'Приходите попробовать',ct_addr_l:'Адрес',ct_phone_l:'Телефон',ct_hours_l:'Часы работы',d_mon:'Понедельник–Пятница',d_sat:'Суббота',d_sun:'Воскресенье',ct_cta:'📞 Позвонить и заказать',
+  ft_copy:'© 2024 DucThinh Asean Food, Соколов. Все права защищены.'
+}};
+
+function setLang(lang){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===lang.toUpperCase()));
+  const t=T[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.textContent=t[k];});
+  // rebuild ticker
+  const tk=document.getElementById('ticker');
+  const keys=['t1','t2','t3','t4','t5','t6'];
+  let h='';
+  for(let i=0;i<2;i++) keys.forEach(k=>{h+=`<span class="ticker-item">${t[k]||''}</span>`;});
+  tk.innerHTML=h;
+  document.documentElement.lang=lang;
+}
+</script>
+</body>
+</html>
